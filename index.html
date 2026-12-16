@@ -1,0 +1,841 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест: Липиды</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .container {
+    width: 100%;
+    max-width: 900px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header h1 { font-size: 22px; }
+  .header p { font-size: 14px; opacity: .9; }
+
+  .nav-tabs {
+    display: flex;
+    background: #f0f4f9;
+    border-bottom: 1px solid #dde5f1;
+  }
+  .nav-tab {
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #666;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all .2s;
+  }
+  .nav-tab:hover { background: #e2e9f5; color: #2a5298; }
+  .nav-tab.active { color: #2a5298; border-bottom-color: #2a5298; background: #fff; }
+
+  .tab-content { display: none; padding: 25px 30px 40px; }
+  .tab-content.active { display: block; }
+
+  .setup h2 { font-size: 20px; margin-bottom: 8px; color: #1e3c72; }
+  .setup p.sub { font-size: 14px; color: #777; margin-bottom: 25px; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .preset-btn {
+    padding: 10px 22px;
+    border: 2px solid #c5d0e6;
+    background: #f4f7fc;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #2a5298;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .preset-btn:hover { border-color: #2a5298; background: #e8eef9; }
+  .preset-btn.active { background: #2a5298; border-color: #2a5298; color: #fff; }
+
+  .order-block {
+    display: none;
+    background: #f4f7fc;
+    border: 2px solid #dde5f1;
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+  }
+  .order-block.show { display: block; }
+  .order-block .order-title { font-size: 14px; font-weight: 700; color: #1e3c72; margin-bottom: 12px; }
+  .order-options { display: flex; flex-wrap: wrap; gap: 10px; }
+  .order-opt {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    border: 2px solid #c5d0e6;
+    background: #fff;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px; font-weight: 600; color: #2a5298;
+    transition: all .2s;
+    user-select: none;
+  }
+  .order-opt:hover { border-color: #2a5298; }
+  .order-opt.active { background: #e8eef9; border-color: #2a5298; }
+  .order-opt input { accent-color: #2a5298; cursor: pointer; }
+
+  .custom-row { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+  .custom-row label { font-size: 15px; color: #444; }
+  .custom-row input[type="number"] {
+    width: 100px; padding: 10px 12px; font-size: 16px;
+    border: 2px solid #c5d0e6; border-radius: 10px; outline: none;
+    transition: border-color .2s;
+  }
+  .custom-row input[type="number"]:focus { border-color: #2a5298; }
+  .custom-row .hint { font-size: 13px; color: #999; }
+
+  .btn {
+    padding: 14px 36px; font-size: 17px; font-weight: 700;
+    border: none; border-radius: 12px; cursor: pointer; transition: all .25s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #2a5298, #1e3c72);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(42,82,152,.4);
+    width: 100%;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(42,82,152,.5); }
+
+  .quiz-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; padding: 16px 0; margin-bottom: 20px;
+    border-bottom: 1px solid #e0e6f0; flex-wrap: wrap;
+  }
+  .progress-bar {
+    flex: 1 1 180px; height: 10px;
+    background: #dde5f1; border-radius: 10px; overflow: hidden; min-width: 120px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2a5298, #4a7bd0);
+    width: 0%; transition: width .35s ease;
+  }
+  .progress-text { font-size: 14px; font-weight: 700; color: #2a5298; white-space: nowrap; }
+  .score-badge {
+    font-size: 14px; font-weight: 700;
+    padding: 5px 12px; border-radius: 20px;
+    background: #e8eef9; color: #1e3c72; white-space: nowrap;
+  }
+
+  .theme-label {
+    display: inline-block;
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .5px;
+    color: #4a7bd0; background: #e8eef9;
+    padding: 5px 12px; border-radius: 20px; margin-bottom: 14px;
+  }
+  .multi-hint {
+    display: none;
+    font-size: 13px;
+    color: #a05a00;
+    background: #fff4e0;
+    border: 1px solid #f3d9a4;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .multi-hint.show { display: block; }
+  .question-text {
+    font-size: 18px; font-weight: 600; line-height: 1.5;
+    color: #1e2a44; margin-bottom: 22px;
+  }
+  .options { display: flex; flex-direction: column; gap: 11px; }
+  .option {
+    display: flex; align-items: flex-start;
+    padding: 14px 16px; background: #fff;
+    border: 2px solid #dde5f1; border-radius: 12px;
+    cursor: pointer; transition: all .2s;
+    font-size: 16px; line-height: 1.4; user-select: none;
+  }
+  .option:hover:not(.disabled) { border-color: #4a7bd0; background: #f4f7fc; }
+  .option.selected:not(.disabled) { border-color: #2a5298; background: #e8eef9; }
+  .option.correct-answer { border-color: #2e9e5b !important; background: #e9f8ef !important; }
+  .option.wrong-answer  { border-color: #d64545 !important; background: #fdeaea !important; }
+  .option.missing-answer { border-color: #2e9e5b !important; background: #fff8e1 !important; }
+  .option.disabled { cursor: default; }
+
+  .option .letter {
+    flex-shrink: 0; width: 28px; height: 28px;
+    line-height: 26px; text-align: center;
+    border: 2px solid #c5d0e6; border-radius: 50%;
+    font-weight: 700; font-size: 14px; color: #2a5298;
+    margin-right: 12px; transition: all .2s;
+  }
+  .option.selected .letter { background: #2a5298; border-color: #2a5298; color: #fff; }
+  .option.correct-answer .letter { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }
+  .option.wrong-answer .letter { background: #d64545; border-color: #d64545; color: #fff; }
+  .option.missing-answer .letter { background: #f0b429; border-color: #f0b429; color: #fff; }
+  .option .text { flex: 1; padding-top: 3px; }
+  .option .mark { margin-left: 10px; font-size: 18px; font-weight: 700; padding-top: 2px; }
+
+  .feedback {
+    margin: 18px 0 0; padding: 14px 18px;
+    border-radius: 12px; font-size: 15px; font-weight: 600;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #e9f8ef; color: #1f7a44; border: 1px solid #b9e6c9; }
+  .feedback.fail { background: #fdeaea; color: #a52828; border: 1px solid #f2b9b9; }
+
+  .quiz-footer {
+    padding: 20px 0 0;
+    display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap;
+  }
+  .btn-answer {
+    padding: 13px 34px; font-size: 16px; font-weight: 700;
+    border: none; border-radius: 12px; cursor: pointer;
+    background: #f0b429; color: #fff;
+    box-shadow: 0 5px 16px rgba(240,180,41,.4);
+    transition: all .25s;
+    display: none;
+  }
+  .btn-answer:hover { transform: translateY(-2px); box-shadow: 0 7px 20px rgba(240,180,41,.5); }
+  .btn-answer.show { display: inline-block; }
+  .btn-answer:disabled {
+    background: #dde5f1; color: #8a9bb5;
+    box-shadow: none; cursor: not-allowed; transform: none;
+  }
+  .btn-next {
+    padding: 13px 34px; font-size: 16px; font-weight: 700;
+    border: none; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(135deg, #2a5298, #1e3c72);
+    color: #fff;
+    box-shadow: 0 5px 16px rgba(42,82,152,.35);
+    transition: all .25s;
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 7px 20px rgba(42,82,152,.45); }
+  .btn-next:disabled { background: #c5d0e6; box-shadow: none; cursor: not-allowed; transform: none; }
+
+  .result { text-align: center; padding: 20px 0; }
+  .result-emoji { font-size: 56px; margin-bottom: 10px; }
+  .result-score {
+    font-size: 52px; font-weight: 800;
+    background: linear-gradient(135deg, #2a5298, #1e3c72);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  .result-label { font-size: 18px; color: #555; margin-bottom: 6px; }
+  .result-percent { font-size: 16px; color: #777; margin-bottom: 30px; }
+
+  .answers-header {
+    display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .toggle-btn {
+    padding: 10px 20px;
+    border: 2px solid #c5d0e6;
+    background: #fff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2a5298;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .toggle-btn.active { background: #2a5298; color: #fff; border-color: #2a5298; }
+
+  .answers-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .answers-table th, .answers-table td {
+    border: 1px solid #dde5f1; padding: 8px 12px; text-align: center;
+  }
+  .answers-table th { background: #f4f7fc; font-weight: 700; color: #1e3c72; }
+  .answers-table tr:nth-child(even) { background: #fafcff; }
+
+  .answers-list { display: flex; flex-direction: column; gap: 15px; }
+  .answer-item {
+    padding: 15px; border: 1px solid #dde5f1; border-radius: 10px; background: #fafcff;
+  }
+  .answer-q { font-weight: 600; margin-bottom: 10px; color: #1e2a44; }
+  .answer-opt { margin-bottom: 5px; padding-left: 20px; font-size: 14px; }
+  .answer-opt.correct { color: #1f7a44; font-weight: 700; }
+
+  @media (max-width: 600px) {
+    .container { padding: 0 10px; }
+    .tab-content { padding: 15px 10px; }
+    .option { font-size: 15px; padding: 12px 13px; }
+    .answers-table { font-size: 13px; }
+    .answers-table th, .answers-table td { padding: 5px 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🧪 Липиды</h1>
+    <p>Тестовый контроль знаний · 50 вопросов</p>
+  </div>
+
+  <div class="nav-tabs">
+    <div class="nav-tab active" data-tab="testTab">Тест</div>
+    <div class="nav-tab" data-tab="answersTab">Ответы</div>
+  </div>
+
+  <div class="tab-content active" id="testTab">
+    <div class="setup" id="setupScreen">
+      <h2>Сколько вопросов хотите пройти?</h2>
+      <p class="sub">Вопросы будут задаваться по одному. Для вариантов 10/20/50/своё число порядок случайный.</p>
+
+      <div class="presets" id="presets">
+        <button class="preset-btn" data-count="10">10 вопросов</button>
+        <button class="preset-btn" data-count="20">20 вопросов</button>
+        <button class="preset-btn" data-count="50">50 вопросов</button>
+        <button class="preset-btn" data-count="all">Все вопросы</button>
+      </div>
+
+      <div class="order-block" id="orderBlock">
+        <div class="order-title">Порядок вопросов для полного прохождения:</div>
+        <div class="order-options">
+          <label class="order-opt active" id="orderRandomLabel">
+            <input type="radio" name="orderMode" value="random" checked> 🎲 В случайном порядке
+          </label>
+          <label class="order-opt" id="orderSeqLabel">
+            <input type="radio" name="orderMode" value="sequential"> 📋 По порядку (как в файлах)
+          </label>
+        </div>
+      </div>
+
+      <div class="custom-row">
+        <label for="customCount">Или введите своё число:</label>
+        <input type="number" id="customCount" min="1" placeholder="напр. 30">
+        <span class="hint" id="maxHint"></span>
+      </div>
+
+      <button class="btn btn-primary" id="startBtn">Начать тест</button>
+    </div>
+
+    <div class="quiz" id="quizScreen" style="display:none;">
+      <div class="quiz-topbar">
+        <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+        <div class="progress-text" id="progressText">1 / 10</div>
+        <div class="score-badge" id="scoreBadge">✓ 0 · ✗ 0</div>
+      </div>
+
+      <div class="theme-label" id="themeLabel"></div>
+      <div class="multi-hint" id="multiHint">⚠️ В этом вопросе несколько правильных ответов — выберите все.</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsBox"></div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="quiz-footer">
+        <button class="btn-answer" id="answerBtn">Ответить</button>
+        <button class="btn-next" id="nextBtn" disabled>Следующий вопрос →</button>
+      </div>
+    </div>
+
+    <div class="result" id="resultScreen" style="display:none;">
+      <div class="result-emoji" id="resultEmoji">🎉</div>
+      <div class="result-score" id="resultScore">0 / 0</div>
+      <div class="result-label" id="resultLabel"></div>
+      <div class="result-percent" id="resultPercent"></div>
+      <button class="btn btn-primary" id="restartBtn" style="max-width:320px; margin: 0 auto;">Пройти заново</button>
+    </div>
+  </div>
+
+  <div class="tab-content" id="answersTab">
+    <div class="answers-header">
+      <button class="toggle-btn active" id="viewTableBtn">Таблица</button>
+      <button class="toggle-btn" id="viewFullBtn">Полный вид</button>
+    </div>
+    <div id="answersContent"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ДАННЫЕ ТЕСТА
+   ============================================================ */
+const THEME_NAMES = {
+  main: "Липиды"
+};
+
+/* === ОТВЕТЫ === */
+const answerKey = {
+  1: [4], 2: [1], 3: [4], 4: [1], 5: [3], 6: [1], 7: [1], 8: [4], 9: [4], 10: [2],
+  11: [2], 12: [2], 13: [3], 14: [4], 15: [4], 16: [3], 17: [4], 18: [1], 19: [2], 20: [1],
+  21: [4], 22: [2], 23: [1], 24: [2], 25: [2], 26: [3], 27: [1], 28: [4], 29: [2], 30: [2],
+  31: [3], 32: [4], 33: [2], 34: [1], 35: [4], 36: [3], 37: [2], 38: [2], 39: [2], 40: [2],
+  41: [1], 42: [2], 43: [1], 44: [4], 45: [3], 46: [3], 47: [4], 48: [2], 49: [4], 50: [3]
+};
+
+/* === ВОПРОСЫ === */
+const questionsData = [
+  {theme:"main",n:1,text:"Укажите высказывание, не согласующееся со строением высших полиненасыщенных жирных кислот:",options:["чётное число атомов углерода","монокарбоновые кислоты","неразветвлённая углеродная цепь","транс-конфигурация двойных связей"]},
+  {theme:"main",n:2,text:"В расщеплении фосфолипидов принимает участие фермент:",options:["фосфолипаза","фосфорилаза","амилаза","пепсин"]},
+  {theme:"main",n:3,text:"1,1-Дипальмитоил-3-стеароилглицерин относится к группе липидов:",options:["воска","церамиды","фосфолипиды","нейтральные жиры"]},
+  {theme:"main",n:4,text:"В процессе всасывания высших жирных кислот и холестерина в тонком отделе кишечника принимают участие:",options:["желчные кислоты","триолеин","холестерол","vit D"]},
+  {theme:"main",n:5,text:"Укажите высказывание, не согласующееся со строением высших жирных карбоновых кислот:",options:["монокарбоновые кислоты","чётное число атомов углерода","разветвлённый углеродный радикал","зигзагообразная конформация"]},
+  {theme:"main",n:6,text:"Степень ненасыщенности жира характеризует:",options:["иодное число","кислотное число","число омыления","золотое число"]},
+  {theme:"main",n:7,text:"Продуктами гидролиза фосфатидилколамина, в состав которого входят остатки пальмитиновой и линолевой кислот в присутствии фосфолипазы являются:",options:["HOCH2CH(OH)CH2OH, C15H31COOH, C17H31COOH, HOCH2CH2NH2, H3PO4","HOCH2CH(OH)CH2OH, C15H31COOH, H3PO4, C17H31COOH","HOCH2CH2NH2, H3PO4","C15H31COOH, C17H31COOH, HOCH2CH2NH2, H3PO4"]},
+  {theme:"main",n:8,text:"При помощи какого реактива можно открыть vit A в рыбьем жире?",options:["бромная вода","смесь анилина и конц. соляной кислоты","раствор KMnO4","конц. серная кислота"]},
+  {theme:"main",n:9,text:"Фермент, катализирующий разрыв сложноэфирной связи в молекуле нейтрального жира:",options:["фосфолипаза","дегидрогеназа","гликозидаза","липаза"]},
+  {theme:"main",n:10,text:"Число омыления характеризует:",options:["свежесть жира","длину цепочек жирных кислот","степень ненасыщенности жира или масла","прогоркание жира"]},
+  {theme:"main",n:11,text:"Твёрдую консистенцию жиров определяют высшие жирные кислоты:",options:["C15H31COOH","C17H31COOH","C17H33COOH","C19H35COOH"]},
+  {theme:"main",n:12,text:"Липиды составляют от массы тела человека:",options:["30-40 %","10-20 %","80-90 %","8-10 %"]},
+  {theme:"main",n:13,text:"Кислотное число характеризует:",options:["степень ненасыщенности жира или масла","прогоркание жира","свежесть жира","длину цепочек жирных кислот"]},
+  {theme:"main",n:14,text:"Предшественником холестерина в организме выступает:",options:["ацетоуксусная кислота","масляная кислота","ацетальдегид","ацетил-КоА"]},
+  {theme:"main",n:15,text:"Соединение состава HO-CH2-CH2-NH2 является компонентом фосфолипидов:",options:["фосфатидилсеринов","фосфатидилэтаноламинов","фосфатидилхолинов","не входит в состав фосфолипидов"]},
+  {theme:"main",n:16,text:"Укажите полиненасыщенные кислоты, незаменимые для человека:",options:["пальмитоолеиновая","олеиновая","линолевая","линоленовая"]},
+  {theme:"main",n:17,text:"Продуктами щелочного гидролиза (раствор NaOH) тристеароилглицерина являются:",options:["HOCH2CH(OH)CH2OH, C17H35COONa, H2O","HOCH2CH(OH)CH2OH, C17H35COOH, H2O","HOCH2CH(OH)CH2OH, C17H35COOH","HOCH2CH(OH)CH2OH, C17H35COONa"]},
+  {theme:"main",n:18,text:"Выберите одно неверное утверждение относительно фосфолипидов:",options:["производные гонана","вещества дифильной природы","участвуют в построении клеточных мембран","в организме расщепляются под действием ферментов фосфолипаз"]},
+  {theme:"main",n:19,text:"Реактивом для качественного открытия кальциферола (vit D2) является:",options:["раствор KMnO4","смесь анилина и конц. соляной кислоты","бромная вода","конц. серная кислота"]},
+  {theme:"main",n:20,text:"Продуктами гидролиза нейтральных жиров в ЖКТ под действием фермента липазы являются:",options:["глицерин и жирные кислоты","аминокислоты и жирные кислоты","этиленгликоль и жирные кислоты","глюкоза и жирные кислоты"]},
+  {theme:"main",n:21,text:"Наименьшая температура плавления у триацилглицерина, в состав которого входят:",options:["три остатка стеариновой кислоты","три остатка пальмитиновой кислоты","два остатка стеариновой и один остаток пальмитиновой кислоты","три остатка олеиновой кислоты"]},
+  {theme:"main",n:22,text:"При окислении одной молекулы C15H31COOH до СО2 и Н2О образуется:",options:["38 молекул АТФ","130 молекул АТФ","200 молекул АТФ","62 молекулы АТФ"]},
+  {theme:"main",n:23,text:"К какой группе липидов относятся триацилглицерины?",options:["нейтральные жиры","церамиды","воска","фосфатиды"]},
+  {theme:"main",n:24,text:"Укажите реакции, в которые вступают жиры, содержащие остатки ненасыщенных жирных карбоновых кислот (1 – гидролиз, 2 – гидрирование, 3 – окисление, 4 – присоединение галогенов):",options:["1, 2, 3","1, 2, 3, 4","1, 2, 4","1, 3, 4"]},
+  {theme:"main",n:25,text:"Фермент липаза в организме активируется:",options:["соляной кислотой","желчными кислотами","жирными кислотами","холестерином"]},
+  {theme:"main",n:26,text:"Наибольшей температурой плавления обладает:",options:["триолеин","олеодилинолеин","стеародипальмитин","стеаропальмитоолеин"]},
+  {theme:"main",n:27,text:"В результате окисления олеиновой кислоты по Вагнеру образуется:",options:["9,10-дигидроксистеариновая кислота","9,10-эпоксистеариновая кислота","смесь кислот: пеларгоновая и азелиновая","углекислый газ и вода"]},
+  {theme:"main",n:28,text:"Гиперхолестеринемия – патологическое состояние организма, связанное с повышением уровня:",options:["глюкозы","альбумина","холевых кислот","холестерина"]},
+  {theme:"main",n:29,text:"Название соединения по заместительной номенклатуре ИЮПАК цис-октадецен-9-овая-1 кислота соответствует:",options:["арахидоновой кислоте","олеиновой кислоте","линолевой кислоте","линоленовой кислоте"]},
+  {theme:"main",n:30,text:"Какой из приведённых триацилглицеринов относится к маслам:",options:["1-пальмитоил-2-олеоил-3-стеароилглицерин","1-линолеоил-2-олеоил-3-линоленоилглицерин","1-стеароил-2,3-дипальмитоилглицерин","тристеароилглицерин"]},
+  {theme:"main",n:31,text:"Состав жидкого мыла выражен формулой:",options:["C17H35COONa","(C17H35COO)2Сa","C15H31COOК","C15H31COONa"]},
+  {theme:"main",n:32,text:"Выберите утверждение, не относящееся к холестерину:",options:["представитель стеринов","предшественник половых гормонов, кортикостероидов, витаминов группы D","не синтезируется в организме","при нарушении обмена холестерина возникает гиперхолестеринемия"]},
+  {theme:"main",n:33,text:"Нейтральные жиры – это…",options:["сложные эфиры этиленгликоля и жирных кислот","сложные эфиры глицерина и жирных кислот","сложные эфиры моноатомных спиртов и жирных кислот","сложные эфиры любых спиртов и жирных кислот"]},
+  {theme:"main",n:34,text:"Фосфолипиды подразделяются на…",options:["глицерофосфолипиды и сфингофосфолипиды","этиленгликольфосфолипиды и ацетилхолинфосфолипиды","этаноламинфосфолипиды и диацилфосфолипиды","инозитфосфолипиды и сфингофосфолипиды"]},
+  {theme:"main",n:35,text:"Гликолипиды…",options:["производные сфингозина, содержащие фосфорную кислоту","производные глицерина, содержащие углеводный остаток","производные этиленгликоля, содержащие углеводный остаток","производные сфингозина, жирной кислоты и углевода"]},
+  {theme:"main",n:36,text:"Воска – сложные эфиры…",options:["низкомолекулярных спиртов и высших жирных кислот","высших многоатомных спиртов и высших жирных кислот","высших одноатомных спиртов и высших жирных кислот","низкомолекулярных одноатомных спиртов и высших жирных кислот"]},
+  {theme:"main",n:37,text:"Нейтральные жиры расщепляются…",options:["под действием липаз при pH 3-4","под действием липаз при pH 7-8","под действием гидрогеназ при pH 7-8","под действием амилаз при pH 3-4"]},
+  {theme:"main",n:38,text:"При гидролизе нейтральных жиров получаются…",options:["глицерин и мыла жирных кислот","глицерин и жирные кислоты","соли глицерина и соли жирных кислот","соли глицерина и жирные кислоты"]},
+  {theme:"main",n:39,text:"Для оптимального расщепления липидов необходимы…",options:["коагулянты – соли жирных кислот","эмульгаторы – жёлчные кислоты","эмульгаторы - производные глицерина","стабилизаторы - производные нуклеотида"]},
+  {theme:"main",n:40,text:"Глюконеогенез – это превращение…",options:["глицерина в нейтральный жир","глицерина в глюкозу","глюкозы в глицерин","глюкозы в нейтральный жир"]},
+  {theme:"main",n:41,text:"При b-окислении жирных кислот получается…",options:["ацил-КоА и ацетил-КоА","ацил-КоА","низкомолекулярные кислоты","смесь монокарбоновых и дикарбоновых кислот"]},
+  {theme:"main",n:42,text:"Карнитин…",options:["осуществляет перенос КоА","осуществляет перенос ацилов","усиливает действие ферментов b-окисления","является ферментом b-окисления"]},
+  {theme:"main",n:43,text:"При a-окислении жирных кислот получаются…",options:["жирная кислота и углекислый газ","кетокислота и ацил-КоА","кетокислота и углекислый газ","ацил-КоА и углекислый газ"]},
+  {theme:"main",n:44,text:"Главными липидами мембран являются:",options:["триглицериды","гликолипиды","воски","фосфолипиды"]},
+  {theme:"main",n:45,text:"К резервным липидам относятся:",options:["фосфолипиды","гликолипиды","триглицериды","стериды"]},
+  {theme:"main",n:46,text:"Природные жиры, как правило, представляют собой смесь:",options:["моноацилглицеридов","диацилглицеридов","триацилглицеридов","нет верного ответа"]},
+  {theme:"main",n:47,text:"В состав биологических мембран входят:",options:["фосфолипиды, триацилглицеролы","сфинголипиды, триацилглицеролы","триацилглицеролы, холестерол","холестерол, сфинголипиды"]},
+  {theme:"main",n:48,text:"Желчные кислоты:",options:["расщепляют триацилглицериды","эмульгируют триацилглицериды","обеспечивают всасывание глицерола","облегчают всасывание триацилглицеридов"]},
+  {theme:"main",n:49,text:"Арахидиновая кислота является предшественником гормонов простагландинов. Она относится к:",options:["аминокислотам","гидроксикислотам","насыщенным кислотам","ненасыщенным кислотам"]},
+  {theme:"main",n:50,text:"В структурном отношении все липиды являются:",options:["простыми эфирами","высшими спиртами","сложными эфирами","полициклическими спиртами"]}
+];
+
+/* ============================================================
+   ЛОГИКА ТЕСТА
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+const tabs = document.querySelectorAll('.nav-tab');
+const contents = document.querySelectorAll('.tab-content');
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    contents.forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    const target = $(tab.dataset.tab);
+    if (target) target.classList.add('active');
+  });
+});
+
+const setupScreen = $('setupScreen');
+const quizScreen   = $('quizScreen');
+const resultScreen = $('resultScreen');
+
+const presets     = $('presets');
+const orderBlock  = $('orderBlock');
+const orderRandom = $('orderRandomLabel');
+const orderSeq    = $('orderSeqLabel');
+const customInput = $('customCount');
+const maxHint     = $('maxHint');
+const startBtn    = $('startBtn');
+
+const progressFill = $('progressFill');
+const progressText = $('progressText');
+const scoreBadge   = $('scoreBadge');
+const themeLabel   = $('themeLabel');
+const multiHint    = $('multiHint');
+const questionText = $('questionText');
+const optionsBox   = $('optionsBox');
+const feedback     = $('feedback');
+const nextBtn      = $('nextBtn');
+const answerBtn    = $('answerBtn');
+
+const resultEmoji  = $('resultEmoji');
+const resultScore  = $('resultScore');
+const resultLabel  = $('resultLabel');
+const resultPercent= $('resultPercent');
+const restartBtn   = $('restartBtn');
+
+let selectedMode   = null;
+let orderMode      = 'random';
+let quizQuestions  = [];
+let currentIndex   = 0;
+let correctCount   = 0;
+let wrongCount     = 0;
+let answered       = false;
+let selectedIndices = new Set();
+
+const TOTAL_QUESTIONS = questionsData.length;
+if (maxHint) maxHint.textContent = `(всего доступно: ${TOTAL_QUESTIONS})`;
+if (customInput) customInput.max = TOTAL_QUESTIONS;
+
+presets.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    presets.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedMode = btn.dataset.count;
+    customInput.value = '';
+    if (selectedMode === 'all') orderBlock.classList.add('show');
+    else orderBlock.classList.remove('show');
+  });
+});
+
+customInput.addEventListener('input', () => {
+  const v = customInput.value.trim();
+  if (v !== '') {
+    presets.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    selectedMode = 'custom';
+    orderBlock.classList.remove('show');
+  }
+});
+
+orderRandom.addEventListener('click', () => {
+  orderMode = 'random';
+  orderRandom.classList.add('active');
+  orderSeq.classList.remove('active');
+  orderRandom.querySelector('input').checked = true;
+});
+orderSeq.addEventListener('click', () => {
+  orderMode = 'sequential';
+  orderSeq.classList.add('active');
+  orderRandom.classList.remove('active');
+  orderSeq.querySelector('input').checked = true;
+});
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuizQuestions() {
+  let count;
+  if (selectedMode === 'all') count = TOTAL_QUESTIONS;
+  else if (selectedMode === 'custom') {
+    count = parseInt(customInput.value, 10);
+    if (isNaN(count) || count < 1) count = 1;
+    if (count > TOTAL_QUESTIONS) count = TOTAL_QUESTIONS;
+  } else {
+    count = parseInt(selectedMode, 10);
+    if (isNaN(count) || count < 1) count = 10;
+    if (count > TOTAL_QUESTIONS) count = TOTAL_QUESTIONS;
+  }
+
+  let pool = questionsData.slice();
+  const useSequential = (selectedMode === 'all' && orderMode === 'sequential');
+  quizQuestions = useSequential ? pool.slice(0, count) : shuffle(pool).slice(0, count);
+}
+
+startBtn.addEventListener('click', () => {
+  if (!selectedMode) {
+    alert('Пожалуйста, выберите количество вопросов.');
+    return;
+  }
+  buildQuizQuestions();
+  currentIndex = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  answered = false;
+  selectedIndices.clear();
+  setupScreen.style.display = 'none';
+  resultScreen.style.display = 'none';
+  quizScreen.style.display = 'block';
+  showQuestion();
+});
+
+function showQuestion() {
+  answered = false;
+  selectedIndices.clear();
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+
+  const q = quizQuestions[currentIndex];
+  const correctArr = (answerKey[q.n]) || [];
+  const isMulti = correctArr.length > 1;
+
+  nextBtn.disabled = true;
+  nextBtn.textContent = (currentIndex === quizQuestions.length - 1) ? 'Завершить тест ✓' : 'Следующий вопрос →';
+
+  if (isMulti) {
+    answerBtn.classList.add('show');
+    answerBtn.disabled = true;
+  } else {
+    answerBtn.classList.remove('show');
+  }
+
+  multiHint.classList.toggle('show', isMulti);
+
+  themeLabel.textContent = THEME_NAMES[q.theme] || q.theme;
+  questionText.textContent = `${currentIndex + 1}. ${q.text}`;
+  progressFill.style.width = ((currentIndex) / quizQuestions.length * 100) + '%';
+  progressText.textContent = `${currentIndex + 1} / ${quizQuestions.length}`;
+  scoreBadge.textContent = `✓ ${correctCount} · ✗ ${wrongCount}`;
+
+  optionsBox.innerHTML = '';
+  const letters = ['А','Б','В','Г','Д','Е'];
+  q.options.forEach((optText, idx) => {
+    const opt = document.createElement('div');
+    opt.className = 'option';
+    opt.dataset.index = idx;
+
+    const letter = document.createElement('span');
+    letter.className = 'letter';
+    letter.textContent = letters[idx] || (idx + 1);
+
+    const text = document.createElement('span');
+    text.className = 'text';
+    text.textContent = optText;
+
+    const mark = document.createElement('span');
+    mark.className = 'mark';
+
+    opt.appendChild(letter);
+    opt.appendChild(text);
+    opt.appendChild(mark);
+
+    opt.addEventListener('click', () => handleOptionClick(idx, isMulti));
+    optionsBox.appendChild(opt);
+  });
+}
+
+function handleOptionClick(idx, isMulti) {
+  if (answered) return;
+
+  if (isMulti) {
+    const optEl = optionsBox.querySelector(`.option[data-index="${idx}"]`);
+    if (selectedIndices.has(idx)) {
+      selectedIndices.delete(idx);
+      optEl.classList.remove('selected');
+    } else {
+      selectedIndices.add(idx);
+      optEl.classList.add('selected');
+    }
+    answerBtn.disabled = selectedIndices.size === 0;
+  } else {
+    selectedIndices.clear();
+    selectedIndices.add(idx);
+    evaluateAnswer(isMulti);
+  }
+}
+
+answerBtn.addEventListener('click', () => {
+  if (answered || selectedIndices.size === 0) return;
+  evaluateAnswer(true);
+});
+
+function evaluateAnswer(isMulti) {
+  answered = true;
+
+  const q = quizQuestions[currentIndex];
+  const correctArr = (answerKey[q.n]) || [];
+  const correctSet = new Set(correctArr.map(x => x - 1));
+  const chosenSet = new Set(selectedIndices);
+
+  let isCorrect = correctSet.size === chosenSet.size;
+  if (isCorrect) {
+    for (const x of correctSet) {
+      if (!chosenSet.has(x)) { isCorrect = false; break; }
+    }
+  }
+
+  optionsBox.querySelectorAll('.option').forEach(el => {
+    const idx = Number(el.dataset.index);
+    el.classList.add('disabled');
+    const mark = el.querySelector('.mark');
+
+    if (correctSet.has(idx)) {
+      el.classList.add('correct-answer');
+      mark.textContent = '✓';
+      mark.style.color = '#2e9e5b';
+    } else if (chosenSet.has(idx) && !correctSet.has(idx)) {
+      el.classList.add('wrong-answer');
+      mark.textContent = '✗';
+      mark.style.color = '#d64545';
+    }
+
+    if (isMulti && correctSet.has(idx) && !chosenSet.has(idx)) {
+      el.classList.add('missing-answer');
+      mark.textContent = '!';
+      mark.style.color = '#a05a00';
+    }
+  });
+
+  if (isCorrect) {
+    correctCount++;
+    feedback.className = 'feedback show ok';
+    feedback.textContent = '✅ Правильно!';
+  } else {
+    wrongCount++;
+    feedback.className = 'feedback show fail';
+    const correctLetters = correctArr.map(n => {
+      const letters = ['А','Б','В','Г','Д','Е'];
+      return letters[n-1] || n;
+    }).join(', ');
+    feedback.textContent = `❌ Неправильно. Правильный ответ: ${correctLetters}`;
+  }
+
+  scoreBadge.textContent = `✓ ${correctCount} · ✗ ${wrongCount}`;
+  progressFill.style.width = ((currentIndex + 1) / quizQuestions.length * 100) + '%';
+
+  answerBtn.disabled = true;
+  nextBtn.disabled = false;
+}
+
+nextBtn.addEventListener('click', () => {
+  if (currentIndex < quizQuestions.length - 1) {
+    currentIndex++;
+    showQuestion();
+  } else {
+    showResult();
+  }
+});
+
+function showResult() {
+  quizScreen.style.display = 'none';
+  resultScreen.style.display = 'block';
+
+  const total = quizQuestions.length;
+  const percent = Math.round(correctCount / total * 100);
+
+  resultScore.textContent = `${correctCount} / ${total}`;
+  resultPercent.textContent = `Правильных ответов: ${percent}%`;
+
+  let emoji, label;
+  if (percent >= 90) { emoji = '🏆'; label = 'Отлично!'; }
+  else if (percent >= 75) { emoji = '👍'; label = 'Хорошо!'; }
+  else if (percent >= 60) { emoji = '🙂'; label = 'Удовлетворительно'; }
+  else { emoji = '📚'; label = 'Стоит повторить материал'; }
+
+  resultEmoji.textContent = emoji;
+  resultLabel.textContent = label;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+restartBtn.addEventListener('click', () => {
+  selectedMode = null;
+  orderMode = 'random';
+  quizQuestions = [];
+  currentIndex = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  answered = false;
+  selectedIndices.clear();
+
+  presets.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  customInput.value = '';
+  orderBlock.classList.remove('show');
+  orderRandom.classList.add('active');
+  orderSeq.classList.remove('active');
+  orderRandom.querySelector('input').checked = true;
+
+  resultScreen.style.display = 'none';
+  quizScreen.style.display = 'none';
+  setupScreen.style.display = 'block';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* ============================================================
+   ВКЛАДКА ОТВЕТОВ
+   ============================================================ */
+const answersContent = $('answersContent');
+const viewTableBtn = $('viewTableBtn');
+const viewFullBtn  = $('viewFullBtn');
+let answersView = 'table';
+
+const lettersMap = ['a','b','c','d','e','f'];
+
+function buildAnswersTable() {
+  let html = `<table class="answers-table">
+    <thead>
+      <tr><th>№</th><th>Ответ</th></tr>
+    </thead>
+    <tbody>`;
+  
+  questionsData.forEach(q => {
+    const correctArr = (answerKey[q.n]) || [];
+    const correctLetters = correctArr.map(n => lettersMap[n-1] || n).join(', ');
+    html += `<tr>
+      <td>${q.n}</td>
+      <td><b>${correctLetters}</b></td>
+    </tr>`;
+  });
+  
+  html += `</tbody></table>`;
+  answersContent.innerHTML = html;
+}
+
+function buildAnswersFull() {
+  let html = `<div class="answers-list">`;
+  
+  questionsData.forEach(q => {
+    const correctArr = (answerKey[q.n]) || [];
+    const correctSet = new Set(correctArr);
+    
+    html += `<div class="answer-item">`;
+    html += `<div class="answer-q">№${q.n}. ${q.text}</div>`;
+    
+    q.options.forEach((opt, idx) => {
+      const optNum = idx + 1;
+      const isCorrect = correctSet.has(optNum);
+      html += `<div class="answer-opt ${isCorrect ? 'correct' : ''}">${lettersMap[idx]}) ${opt} ${isCorrect ? ' ✓' : ''}</div>`;
+    });
+    
+    html += `</div>`;
+  });
+  
+  html += `</div>`;
+  answersContent.innerHTML = html;
+}
+
+function renderAnswers() {
+  if (answersView === 'table') {
+    buildAnswersTable();
+    viewTableBtn.classList.add('active');
+    viewFullBtn.classList.remove('active');
+  } else {
+    buildAnswersFull();
+    viewFullBtn.classList.add('active');
+    viewTableBtn.classList.remove('active');
+  }
+}
+
+viewTableBtn.addEventListener('click', () => { answersView = 'table'; renderAnswers(); });
+viewFullBtn.addEventListener('click', () => { answersView = 'full'; renderAnswers(); });
+
+renderAnswers();
+</script>
+</body>
+</html>
